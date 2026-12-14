@@ -1,4 +1,4 @@
-
+import chatbot
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import List, Dict
@@ -43,6 +43,19 @@ def home():
         "message": "Prowess Chatbot API is running"
     }
 
+@app.get("/debug")
+def debug():
+    try:
+        points = chatbot.qdrant_client.count(chatbot.COLLECTION_NAME).count
+    except Exception as e:
+        points = f"error: {e}"
+
+    return {
+        "collection": chatbot.COLLECTION_NAME,
+        "points": points,
+        "has_enquiry_links": hasattr(chatbot, "enquiry_links"),
+        "enquiry_url": getattr(chatbot, "ENQUIRY_FORM_URL", "NOT IN CODE"),
+    }
 
 # --------------------------------
 # Chat API
